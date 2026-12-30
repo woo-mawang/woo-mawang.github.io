@@ -230,8 +230,14 @@
       ctx.bezierCurveTo(sx+Math.sin(ph)*7,by-30,sx-Math.sin(ph)*7,by-44,sx+Math.sin(ph+1)*5,by-58);ctx.stroke();}
     ctx.restore();
     // broth
-    ctx.fillStyle=dish.broth;ctx.beginPath();ctx.ellipse(cx,by,bw/2,bw*0.13,0,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#f4d98c';ctx.beginPath();ctx.ellipse(cx,by-2,bw/2-7,bw*0.13-4,0,0,Math.PI*2);ctx.fill();
+    var needF=10+dishIdx*2, frac=Math.min(1,fill/needF);
+    ctx.fillStyle='#241f18';ctx.beginPath();ctx.ellipse(cx,by,bw/2,bw*0.13,0,0,Math.PI*2);ctx.fill();
+    if(frac>0){ctx.save();ctx.beginPath();ctx.ellipse(cx,by,bw/2-4,bw*0.13-3,0,0,Math.PI*2);ctx.clip();
+      ctx.fillStyle=dish.broth;ctx.fillRect(cx-bw/2,by+bw*0.13*(1-frac*1.8),bw,bw*0.26);ctx.restore();}
+    ctx.fillStyle='rgba(20,17,13,.85)';ctx.beginPath();ctx.roundRect(cx-bw*0.24,by-bw*0.42,bw*0.48,bw*0.24,bw*0.12);ctx.fill();
+    ctx.strokeStyle='#c9a35c';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#ffd166';ctx.font='800 '+Math.max(14,bw*0.16)+'px sans-serif';ctx.textAlign='center';
+    ctx.fillText('🍲 '+fill+'/'+needF,cx,by-bw*0.25);
     // stone bowl body
     var grad=ctx.createLinearGradient(cx,by,cx,by+bw*0.52);
     grad.addColorStop(0,'#3a3a38');grad.addColorStop(1,'#171716');
@@ -398,8 +404,12 @@
           if(navigator.vibrate)navigator.vibrate(60);
         }else{
           combo++;maxCombo=Math.max(maxCombo,combo);caught++;
-          var gain=Math.round(o.it.pts*dish.mult*(fever?2:1))+(combo>=5?5:0);
+          var gain=Math.round(o.it.pts*dish.mult*((fever?2:1)*(fx.star>0?2:1)))+(combo>=5?5:0);
           score+=gain;
+          fill+=o.it.special?2:1;
+          if(fill>=10+dishIdx*2){fill=0;bowlsDone++;var bb=Math.round(300*dish.mult);score+=bb;timeLeft+=3;
+            toastQ.push('🍲 한 그릇 완성! 보너스 +'+bb+'점 · 시간 +3초');beep(1180,.25);
+            for(var q=0;q<3;q++)burst(bx+(q-1)*44,by-34,'#ffd166');}
           pop(bx,by-46,'+'+gain+(fever?' 피버!':''),'#e8cf9a');burst(bx,by-8,o.it.special?'#ffd166':'#e8cf9a');bounceT=0.28;beep(o.it.special?880:520+combo*18,.09);
           if(caught===1)unlock('first');
           if(combo>=10)unlock('combo10');
