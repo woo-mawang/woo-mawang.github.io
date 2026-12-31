@@ -25,14 +25,14 @@ input{padding:12px 16px;border-radius:999px;border:1px solid #3a332a;background:
 .rank th{color:#b4aa9e;text-align:left}.rank .r{text-align:right}</style></head><body>
 <div style="color:#c9a45c;font-weight:800;letter-spacing:.14em">우마왕 MINI GAME</div>
 <h1>🐮 우마왕의 비밀 카드</h1><p class="sub">매일 바뀌는 비밀 카드! 같은 메뉴를 찾고 경주 보물 카드를 모아 보세요 👑</p>
-<div class="levels">
-<button data-lv="easy" data-pairs="6" class="on">쉬움 6쌍</button>
-<button data-lv="normal" data-pairs="8">보통 8쌍</button>
-<button data-lv="hard" data-pairs="12">어려움 12쌍</button></div>
+
 <button id="bigStart" style="display:block;width:min(480px,100%);margin:18px auto 6px;padding:22px;border:0;border-radius:20px;background:#c9a45c;color:#14100a;font-size:26px;font-weight:900;cursor:pointer">바로 시작하기</button>
 <div style="color:#b4aa9e;margin-bottom:14px">60초 · 간편하게 한판!</div>
 <div class="levels"><button id="toggleModes">🎮 다른 게임</button><button onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})">👑 내 컬렉션</button><button onclick="document.getElementById('rankbody').scrollIntoView({behavior:'smooth'})">🏆 랭킹</button></div>
-<div id="advanced" style="display:none">
+<div id="advanced" style="display:none"><div class="levels">
+<button data-lv="easy" data-pairs="6" class="on">쉬움 6쌍</button>
+<button data-lv="normal" data-pairs="8">보통 8쌍</button>
+<button data-lv="hard" data-pairs="12">어려움 12쌍</button></div>
 <div class="levels" id="questModes">
 <button data-q="classic" class="on">👑 비밀 카드</button><button data-q="recipe">🍲 요리 완성</button><button data-q="treasure">🗺️ 보물찾기</button><button data-q="memory">🧠 기억 챌린지</button><button data-q="boss">🐮 보스전</button><button data-q="shadow">👤 그림자 퀴즈</button></div>
 <div id="quest" style="font-weight:800;color:#e6cd96;min-height:26px;margin-bottom:8px"></div>
@@ -53,8 +53,8 @@ var U='https://ehjytnjydfrxoeriydmz.supabase.co/rest/v1/umawang_match_scores';
 var K='sb_publishable_ik3tiabr2mDkacALL4oWjA_Ygfylxo1';
 var quest='classic',evo=0;recipeGot=[],targetDish='',bossStreak=0;var twoP=false,turn=1,pairsP=[0,0],pw={gold:1,peek:1,ice:1},goldNext=false,frozen=0;var level='easy',pairTotal=6,timeLimit=60,golden='',open=[],done=0,flips=0,sec=0,score=0,combo=0,timer=null,lock=false,submitted=false;
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
-document.querySelectorAll('.levels button').forEach(function(b){b.onclick=function(){
-document.querySelectorAll('.levels button').forEach(function(x){x.classList.remove('on');});
+document.querySelectorAll('[data-lv]').forEach(function(b){b.onclick=function(){
+document.querySelectorAll('[data-lv]').forEach(function(x){x.classList.remove('on');});
 b.classList.add('on');level=b.dataset.lv;pairTotal=+b.dataset.pairs;timeLimit=level==='easy'?60:level==='hard'?180:120;function beep(c){try{var ctx=beep.ctx||(beep.ctx=new (window.AudioContext||window.webkitAudioContext)());var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=c===0?180:520+c*90;g.gain.setValueAtTime(.15,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.25);o.start();o.stop(ctx.currentTime+.25);}catch(e){}}
 function confetti(){for(var i=0;i<70;i++){var d=document.createElement('div');d.textContent=['🎉','⭐','🟡','🔴'][i%4];d.style.cssText='position:fixed;top:-40px;left:'+(Math.random()*100)+'vw;font-size:'+(16+Math.random()*20)+'px;z-index:99;transition:all '+(1.6+Math.random())+'s ease-in;pointer-events:none';document.body.appendChild(d);requestAnimationFrame(function(el){return function(){el.style.top='110vh';el.style.transform='rotate(540deg)';};}(d));setTimeout(function(el){return function(){el.remove();};}(d),3000);}}
 document.getElementById('share').onclick=function(){var t='우마왕 메뉴 카드 뒤집기 '+score+'점! '+sec+'초 만에 완성했어요 🐮 https://woo-mawang.github.io/menu-match.html';if(navigator.share)navigator.share({text:t});else{navigator.clipboard&&navigator.clipboard.writeText(t);document.getElementById('toast').textContent='📋 결과가 복사됐어요!';}};
