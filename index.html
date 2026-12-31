@@ -357,5 +357,14 @@
         <span>음식이 나오기 전까지, 가볍게 한 판 즐겨 주세요</span>
       </footer>
     </main>
-  </body>
+  <script>
+(function(){var U='https://ehjytnjydfrxoeriydmz.supabase.co/rest/v1/umawang_page_events';
+var K='sb_publishable_ik3tiabr2mDkacALL4oWjA_Ygfylxo1';
+function send(e){try{fetch(U,{method:'POST',headers:{'apikey':K,'Authorization':'Bearer '+K,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify({event:e}),keepalive:true});}catch(_){}}
+send('visit');
+document.addEventListener('click',function(ev){var a=ev.target.closest('a');if(!a)return;var h=a.href||'';
+if(h.indexOf('mawangi')>-1)send('run');else if(h.indexOf('golpeucaegalbi')>-1)send('galbi');
+else if(h.indexOf('instagram')>-1)send('instagram');else if(h.indexOf('naver')>-1)send('naver');},true);})();
+</script>
+</body>
 </html>
