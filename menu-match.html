@@ -29,13 +29,17 @@ input{padding:12px 16px;border-radius:999px;border:1px solid #3a332a;background:
 <button data-lv="easy" data-pairs="6" class="on">쉬움 6쌍</button>
 <button data-lv="normal" data-pairs="8">보통 8쌍</button>
 <button data-lv="hard" data-pairs="12">어려움 12쌍</button></div>
+<button id="bigStart" style="display:block;width:min(480px,100%);margin:18px auto 6px;padding:22px;border:0;border-radius:20px;background:#c9a45c;color:#14100a;font-size:26px;font-weight:900;cursor:pointer">바로 시작하기</button>
+<div style="color:#b4aa9e;margin-bottom:14px">60초 · 간편하게 한판!</div>
+<div class="levels"><button id="toggleModes">🎮 다른 게임</button><button onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})">👑 내 컬렉션</button><button onclick="document.getElementById('rankbody').scrollIntoView({behavior:'smooth'})">🏆 랭킹</button></div>
+<div id="advanced" style="display:none">
 <div class="levels" id="questModes">
 <button data-q="classic" class="on">👑 비밀 카드</button><button data-q="recipe">🍲 요리 완성</button><button data-q="treasure">🗺️ 보물찾기</button><button data-q="memory">🧠 기억 챌린지</button><button data-q="boss">🐮 보스전</button><button data-q="shadow">👤 그림자 퀴즈</button></div>
 <div id="quest" style="font-weight:800;color:#e6cd96;min-height:26px;margin-bottom:8px"></div>
 <div class="levels"><button id="mode1" class="on">혼자 하기</button><button id="mode2">👥 둘이 하기</button></div>
 <div id="versus" style="display:none;font-weight:800;margin-bottom:10px">🔴 플레이어 1: <b id="p1">0</b>쌍 · 🔵 플레이어 2: <b id="p2">0</b>쌍<br><span id="turn">🔴 플레이어 1 차례</span></div>
 <div class="levels"><button id="pwGold">✨ 황금카드 ×<b>1</b></button><button id="pwPeek">🔍 돋보기 ×<b>1</b></button><button id="pwIce">🧊 얼음카드 ×<b>1</b></button></div>
-<div id="mascot" style="font-size:34px;min-height:44px">🐮</div><div class="hud"><span>⏱ <b id="time">60</b>초</span><span>뒤집기 <b id="flips">0</b>회</span><span>찾은 쌍 <b id="pairs">0</b>/<b id="total">6</b></span><span>⭐ <b id="score">0</b>점</span><span>🔥 콤보 <b id="combo">0</b></span></div>
+</div><div id="mascot" style="font-size:34px;min-height:44px">🐮</div><div class="hud"><span>⏱ <b id="time">60</b>초</span><span>뒤집기 <b id="flips">0</b>회</span><span>찾은 쌍 <b id="pairs">0</b>/<b id="total">6</b></span><span>⭐ <b id="score">0</b>점</span><span>🔥 콤보 <b id="combo">0</b></span></div>
 <div class="grid" id="grid"></div><div id="toast"></div>
 <div id="end"><h2>🎉 전부 찾았어요!</h2><p id="result"></p>
 <input id="nick" maxlength="12" placeholder="닉네임 입력"><button class="btn" id="submit">랭킹 등록</button>
@@ -96,6 +100,8 @@ document.getElementById('brickbar').style.width=Math.min(100,n)+'%';
 document.getElementById('bricks').textContent='오늘 손님들과 함께 '+n+'개의 벽돌을 쌓았어요! 목표 100개 🧱';});}
 var season=['겨울 황태진국 🍲','겨울 황태진국 🍲','봄 벚꽃 🌸','봄 벚꽃 🌸','봄 벚꽃 🌸','여름 물회 🧊','여름 물회 🧊','여름 물회 🧊','가을 단풍 🍁','가을 단풍 🍁','가을 단풍 🍁','겨울 황태진국 🍲'][new Date().getMonth()];
 document.querySelector('.sub').textContent+=' · 이번 시즌: '+season;
+document.getElementById('bigStart').onclick=function(){quest='classic';twoP=false;level='easy';pairTotal=6;timeLimit=60;start();document.getElementById('grid').scrollIntoView({behavior:'smooth'});};
+document.getElementById('toggleModes').onclick=function(){var a=document.getElementById('advanced');a.style.display=a.style.display==='none'?'block':'none';};
 start();loadRank();showCollection();showBest();loadBricks();};});
 function start(){done=0;flips=0;sec=0;score=0;combo=0;turn=1;pairsP=[0,0];pw={gold:1,peek:1,ice:1};goldNext=false;frozen=0;updPw();updVersus();open=[];lock=false;submitted=false;clearInterval(timer);
 ['flips','pairs','time','score','combo'].forEach(function(id){document.getElementById(id).textContent=0;});
