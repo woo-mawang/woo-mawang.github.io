@@ -26,7 +26,7 @@ input{padding:12px 16px;border-radius:999px;border:1px solid #3a332a;background:
 <div style="color:#c9a45c;font-weight:800;letter-spacing:.14em">우마왕 MINI GAME</div>
 <h1>🐮 우마왕의 비밀 카드</h1><p class="sub">매일 바뀌는 비밀 카드! 같은 메뉴를 찾고 경주 보물 카드를 모아 보세요 👑</p>
 
-<button id="bigStart" style="display:block;width:min(480px,100%);margin:18px auto 6px;padding:22px;border:0;border-radius:20px;background:#c9a45c;color:#14100a;font-size:26px;font-weight:900;cursor:pointer">바로 시작하기</button>
+<div id="daily" style="color:#e6cd96;font-weight:800;margin-top:10px"></div><button id="bigStart" style="display:block;width:min(480px,100%);margin:18px auto 6px;padding:22px;border:0;border-radius:20px;background:#c9a45c;color:#14100a;font-size:26px;font-weight:900;cursor:pointer">바로 시작하기</button>
 <div style="color:#b4aa9e;margin-bottom:14px">60초 · 간편하게 한판!</div>
 <div class="levels"><button id="toggleModes" onclick="var a=document.getElementById('advanced');a.style.display=a.style.display==='none'?'block':'none';">🎮 다른 게임</button><button onclick="document.getElementById('collection').scrollIntoView({behavior:'smooth'})">👑 내 컬렉션</button><button onclick="document.getElementById('rankbody').scrollIntoView({behavior:'smooth'})">🏆 랭킹</button></div>
 <div id="advanced" style="display:none"><div class="levels">
@@ -100,6 +100,8 @@ document.getElementById('brickbar').style.width=Math.min(100,n)+'%';
 document.getElementById('bricks').textContent='오늘 손님들과 함께 '+n+'개의 벽돌을 쌓았어요! 목표 100개 🧱';});}
 var season=['겨울 황태진국 🍲','겨울 황태진국 🍲','봄 벚꽃 🌸','봄 벚꽃 🌸','봄 벚꽃 🌸','여름 물회 🧊','여름 물회 🧊','여름 물회 🧊','가을 단풍 🍁','가을 단풍 🍁','가을 단풍 🍁','겨울 황태진국 🍲'][new Date().getMonth()];
 document.querySelector('.sub').textContent+=' · 이번 시즌: '+season;
+var dch=['오늘의 도전: 45초 안에 클리어!','오늘의 도전: 콤보 4연속!','오늘의 도전: 가짜 소 찾기!','오늘의 도전: 틀리지 않고 3쌍!','오늘의 도전: 500점 넘기!'];
+document.getElementById('daily').textContent='📅 '+dch[new Date().getDate()%dch.length];
 document.getElementById('bigStart').onclick=function(){quest='classic';twoP=false;level='easy';pairTotal=6;timeLimit=60;start();document.getElementById('grid').scrollIntoView({behavior:'smooth'});};
 document.getElementById('toggleModes').onclick=function(){var a=document.getElementById('advanced');a.style.display=a.style.display==='none'?'block':'none';};
 start();loadRank();showCollection();showBest();loadBricks();};});
@@ -143,7 +145,9 @@ return;}
 open.push(b);
 if(open.length<2)return;flips++;document.getElementById('flips').textContent=flips;
 if(open[0].dataset.name===open[1].dataset.name){open.forEach(function(c){c.classList.add('done');});
-done++;combo++;bossStreak++;evo++;addBrick();
+done++;combo++;bossStreak++;evo++;addBrick();if(navigator.vibrate)navigator.vibrate(combo>=3?[40,30,80]:30);
+if(combo===3){document.getElementById('toast').textContent='🔥 피버 타임! 점수 2배!';document.body.style.background='#1a0f08';}
+if(Math.random()<0.15){score+=300;document.getElementById('toast').textContent='🎰 잭팟! +300점';confetti();}
 var stages=['🐮','🐮✨','🟡🐮','👑🐮'];document.getElementById('mascot').textContent=stages[Math.min(3,Math.floor(evo/3))]+(evo>=9?' 우마왕 진화!':'');
 domino(open[0]);if(quest==='memory'&&open[0].dataset.name===targetDish){score+=300;document.getElementById('toast').textContent='🧠 정답! +300점';}if(quest==='boss'&&bossStreak>=3){score+=500;document.getElementById('quest').textContent='👑 보스 격파! +500점';confetti();bossStreak=0;}var pts=100+(combo-1)*50;if(open[0].dataset.name===golden){pts+=300;}if(goldNext){pts*=2;goldNext=false;}if(twoP){pairsP[turn-1]++;updVersus();}if(combo===3){pw.peek++;updPw();}score+=pts;beep(combo);document.getElementById('mascot').textContent=combo>=3?'👑🐮🔥🔥':combo>=2?'👑🐮🔥':'👑🐮🍲';
 document.getElementById('pairs').textContent=done;document.getElementById('score').textContent=score;
@@ -155,7 +159,7 @@ document.getElementById('result').textContent=twoP?(pairsP[0]===pairsP[1]?'무�
 document.getElementById('end').style.display='block';confetti();unlockCard();if(quest==='treasure')document.getElementById('toast').textContent='🎁 신라 보물상자가 열렸어요! 경주 보물 카드를 확인하세요';
 var bk='umawang-best-'+level;var prev=+localStorage.getItem(bk)||0;if(score>prev)localStorage.setItem(bk,score);showBest();document.getElementById('mascot').textContent='🐮🎉';
 document.getElementById('nick').value=localStorage.getItem('umawang-nick')||'';}}
-else{combo=0;bossStreak=0;beep(0);if(twoP){turn=turn===1?2:1;updVersus();}if(flips%5===0)setTimeout(cowSwap,900);document.getElementById('mascot').textContent='🐮🤔';
+else{combo=0;bossStreak=0;beep(0);document.body.style.background='';if(navigator.vibrate)navigator.vibrate(120);if(twoP){turn=turn===1?2:1;updVersus();}if(flips%5===0)setTimeout(cowSwap,900);document.getElementById('mascot').textContent='🐮🤔';
 var jokes=[['나 한우야!','난 황태인데?'],['어? 우리 닮았네','전혀 아닌데요…'],['짝꿍 찾았나?','아직이요 사장님'],['경주에서 왔어요','저도요! 근데 짝은 아니에요']];
 var jk=jokes[Math.floor(Math.random()*jokes.length)];
 document.getElementById('toast').textContent='💬 "'+jk[0]+'" — "'+jk[1]+'"';document.getElementById('combo').textContent=0;lock=true;var o=open;open=[];
