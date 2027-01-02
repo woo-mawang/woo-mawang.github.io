@@ -1,0 +1,49 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>🐮 우마왕 날기</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#0c0b0a;color:#f5f0e8;font-family:system-ui,sans-serif;text-align:center;padding:16px 12px 40px}
+h1{color:#e6cd96;margin:6px 0 2px;font-size:28px}.sub{color:#b4aa9e;margin-bottom:12px}
+.btn{display:block;width:min(420px,100%);margin:10px auto;padding:18px;border:0;border-radius:16px;background:#c9a45c;color:#14100a;font-size:22px;font-weight:900;cursor:pointer}
+.btn.alt{background:#161412;color:#e6cd96;border:1px solid #c9a45c;font-size:18px}
+canvas{background:linear-gradient(#1a1409,#0c0b0a);border:2px solid #c9a45c;border-radius:16px;max-width:100%;touch-action:none}
+#score{font-size:22px;font-weight:900;color:#e6cd96;min-height:30px}</style></head><body>
+<h1>🐮 우마왕 날기</h1><div class="sub">첨성대 기둥 사이를 날아 황태진국까지!</div>
+<div id="menu"><button class="btn" onclick="play(false)">▶ 바로 시작하기</button>
+<button class="btn alt" onclick="play(true)">👥 친구와 둘이 하기</button>
+<div style="color:#b4aa9e">화면을 톡톡 눌러 날아요 · 둘이 할 땐 왼쪽/오른쪽 화면</div></div>
+<div id="score"></div>
+<canvas id="cv" width="420" height="560" style="display:none"></canvas>
+<button class="btn alt" id="restart" style="display:none" onclick="play(twoP)">🔄 처음부터 다시 하기</button>
+<script>
+var cv=document.getElementById('cv'),ctx=cv.getContext('2d'),twoP=false,running=false,pipes=[],frame=0;
+var cows=[];
+function cow(x,color){return{x:x,y:280,v:0,score:0,alive:true,color:color};}
+function play(two){twoP=two;document.getElementById('menu').style.display='none';
+cv.style.display='block';document.getElementById('restart').style.display='block';
+cows=two?[cow(110,'🔴'),cow(150,'🔵')]:[cow(120,'🐮')];pipes=[];frame=0;running=true;loop();}
+function flap(i){if(cows[i]&&cows[i].alive)cows[i].v=-8.5;}
+cv.addEventListener('pointerdown',function(e){if(!running)return;
+var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width;
+if(twoP)flap(x<0.5?0:1);else flap(0);});
+document.addEventListener('keydown',function(e){if(e.code==='Space'){e.preventDefault();flap(0);}
+if(e.code==='ArrowUp')flap(twoP?1:0);});
+function loop(){if(!running)return;frame++;
+if(frame%95===0)pipes.push({x:440,gap:120+Math.random()*280,passed:false});
+ctx.clearRect(0,0,420,560);
+ctx.font='28px serif';ctx.fillText('⭐',30,40);ctx.fillText('🌙',360,50);
+pipes.forEach(function(p){p.x-=2.6;
+ctx.fillStyle='#3a332a';ctx.fillRect(p.x,0,64,p.gap-75);ctx.fillRect(p.x,p.gap+75,64,560);
+ctx.fillStyle='#c9a45c';ctx.fillRect(p.x-3,p.gap-87,70,12);ctx.fillRect(p.x-3,p.gap+75,70,12);
+if(!p.passed&&p.x+64<110){p.passed=true;cows.forEach(function(c){if(c.alive)c.score++;});}});
+pipes=pipes.filter(function(p){return p.x>-80;});
+var anyAlive=false;
+cows.forEach(function(c){if(!c.alive)return;anyAlive=true;c.v+=0.45;c.y+=c.v;
+ctx.font='38px serif';ctx.fillText('🐮',c.x-19,c.y+13);
+if(twoP){ctx.font='16px serif';ctx.fillText(c.color,c.x-8,c.y-24);}
+if(c.y>545||c.y<15)c.alive=false;
+pipes.forEach(function(p){if(c.x+16>p.x&&c.x-16<p.x+64&&(c.y-16<p.gap-75||c.y+16>p.gap+75))c.alive=false;});});
+document.getElementById('score').textContent=twoP?('🔴 '+cows[0].score+' · 🔵 '+cows[1].score):('점수 '+cows[0].score);
+if(!anyAlive){running=false;
+document.getElementById('score').textContent=twoP?(cows[0].score===cows[1].score?'🤝 무승부! 🔴'+cows[0].score+' 🔵'+cows[1].score:(cows[0].score>cows[1].score?'🔴 플레이어 1 승리! ':'🔵 플레이어 2 승리! ')+cows[0].score+' : '+cows[1].score):('🐮 게임 오버! 점수 '+cows[0].score);
+if(navigator.vibrate)navigator.vibrate(150);return;}
+requestAnimationFrame(loop);}
+</script></body></html>
