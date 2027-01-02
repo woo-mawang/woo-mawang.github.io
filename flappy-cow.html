@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
-<title>🐮 우마왕 날기</title>
+<title>우마왕 FLY – 날아라 우마왕!</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#0c0b0a;color:#f5f0e8;font-family:system-ui,sans-serif;text-align:center;padding:16px 12px 40px}
 h1{color:#e6cd96;margin:6px 0 2px;font-size:28px}.sub{color:#b4aa9e;margin-bottom:12px}
 .btn{display:block;width:min(420px,100%);margin:10px auto;padding:18px;border:0;border-radius:16px;background:#c9a45c;color:#14100a;font-size:22px;font-weight:900;cursor:pointer}
 .btn.alt{background:#161412;color:#e6cd96;border:1px solid #c9a45c;font-size:18px}
 canvas{display:block;margin:0 auto;background:linear-gradient(#1a1409,#0c0b0a);border:2px solid #c9a45c;border-radius:16px;max-width:100%;touch-action:none}
 #score{font-size:22px;font-weight:900;color:#e6cd96;min-height:30px}</style></head><body>
-<h1>🐮 우마왕 날기</h1><div class="sub">첨성대 사이를 날며 황태진국 🍲 을 모아 보세요! 그릇 하나 +2점</div>
+<h1>🐮 우마왕 FLY</h1><div class="sub">날아라 우마왕! 첨성대 사이를 날며 황태 🐟 를 모아 메뉴 도감을 열어 보세요</div>
 <div id="menu"><button class="btn" onclick="play(false)">▶ 바로 시작하기</button>
 <button class="btn alt" onclick="play(true)">👥 친구와 둘이 하기</button>
 <div style="color:#b4aa9e">화면을 톡톡 눌러 날아요 · 둘이 할 땐 왼쪽/오른쪽 화면</div></div>
@@ -27,15 +27,16 @@ if(twoP)flap(x<0.5?0:1);else flap(0);});
 document.addEventListener('keydown',function(e){if(e.code==='Space'){e.preventDefault();flap(0);}
 if(e.code==='ArrowUp')flap(twoP?1:0);});
 function loop(){if(!running)return;frame++;
+var sc=cows[0].score,spd=sc<10?2.2:sc<25?2.6:sc<50?3:sc<75?3.4:3.8,gapH=sc<10?95:sc<25?85:sc<50?78:72;
 if(frame%95===0){var g=120+Math.random()*280;pipes.push({x:440,gap:g,passed:false});foods.push({x:472,y:g,taken:false});}
 ctx.clearRect(0,0,420,560);
 ctx.font='28px serif';ctx.fillText('⭐',30,40);ctx.fillText('🌙',360,50);
-pipes.forEach(function(p){p.x-=2.6;
-ctx.fillStyle='#3a332a';ctx.fillRect(p.x,0,64,p.gap-75);ctx.fillRect(p.x,p.gap+75,64,560);
-ctx.fillStyle='#c9a45c';ctx.fillRect(p.x-3,p.gap-87,70,12);ctx.fillRect(p.x-3,p.gap+75,70,12);
+pipes.forEach(function(p){p.x-=spd;
+ctx.fillStyle='#3a332a';ctx.fillRect(p.x,0,64,p.gap-gapH);ctx.fillRect(p.x,p.gap+gapH,64,560);
+ctx.fillStyle='#c9a45c';ctx.fillRect(p.x-3,p.gap-gapH-12,70,12);ctx.fillRect(p.x-3,p.gap+gapH,70,12);
 if(!p.passed&&p.x+64<110){p.passed=true;cows.forEach(function(c){if(c.alive)c.score++;});}});
-foods.forEach(function(f){f.x-=2.6;if(!f.taken){ctx.font='30px serif';ctx.fillText('🍲',f.x-15,f.y+10);
-cows.forEach(function(c){if(c.alive&&Math.abs(c.x-f.x)<34&&Math.abs(c.y-f.y)<34){f.taken=true;c.score+=2;}});}});
+foods.forEach(function(f){f.x-=spd;if(!f.taken){ctx.font='30px serif';ctx.fillText('🐟',f.x-15,f.y+10);
+cows.forEach(function(c){if(c.alive&&Math.abs(c.x-f.x)<34&&Math.abs(c.y-f.y)<34){f.taken=true;c.score+=2;var tot=+(localStorage.getItem('umawang-hwangtae')||0)+1;localStorage.setItem('umawang-hwangtae',tot);}});}});
 foods=foods.filter(function(f){return f.x>-40&&!f.taken;});
 pipes=pipes.filter(function(p){return p.x>-80;});
 var anyAlive=false;
@@ -43,10 +44,14 @@ cows.forEach(function(c){if(!c.alive)return;anyAlive=true;c.v+=0.45;c.y+=c.v;
 ctx.save();ctx.beginPath();ctx.arc(c.x,c.y,24,0,7);ctx.clip();ctx.drawImage(mascot,c.x-24,c.y-24,48,48);ctx.restore();ctx.strokeStyle='#c9a45c';ctx.beginPath();ctx.arc(c.x,c.y,24,0,7);ctx.stroke();
 if(twoP){ctx.font='16px serif';ctx.fillText(c.color,c.x-8,c.y-24);}
 if(c.y>545||c.y<15)c.alive=false;
-pipes.forEach(function(p){if(c.x+16>p.x&&c.x-16<p.x+64&&(c.y-16<p.gap-75||c.y+16>p.gap+75))c.alive=false;});});
-document.getElementById('score').textContent=twoP?('🔴 '+cows[0].score+' · 🔵 '+cows[1].score):('점수 '+cows[0].score);
+pipes.forEach(function(p){if(c.x+16>p.x&&c.x-16<p.x+64&&(c.y-14<p.gap-gapH||c.y+14>p.gap+gapH))c.alive=false;});});
+var map=sc<25?'황리단길':sc<50?'천년의 경주':sc<75?'포항 바다':sc<100?'황태마을':'우마왕의 세계';
+document.getElementById('score').textContent=(twoP?('🔴 '+cows[0].score+' · 🔵 '+cows[1].score):('점수 '+cows[0].score))+' · 🗺️ '+map+' · 🐟 '+(localStorage.getItem('umawang-hwangtae')||0);
 if(!anyAlive){running=false;
 document.getElementById('score').textContent=twoP?(cows[0].score===cows[1].score?'🤝 무승부! 🔴'+cows[0].score+' 🔵'+cows[1].score:(cows[0].score>cows[1].score?'🔴 플레이어 1 승리! ':'🔵 플레이어 2 승리! ')+cows[0].score+' : '+cows[1].score):('🐮 게임 오버! 점수 '+cows[0].score);
+var best=+(localStorage.getItem('umawang-fly-best')||0);if(cows[0].score>best){best=cows[0].score;localStorage.setItem('umawang-fly-best',best);}
+var h=new Date().getHours(),dish=h<11?'황태진국':h<15?'한우 목갈비탕':h<18?'황태물회':'한우 뼈찜';
+document.getElementById('score').textContent+=' · 최고 기록 '+best+' · 오늘 추천 메뉴: '+dish+' 🍲';
 if(navigator.vibrate)navigator.vibrate(150);return;}
 requestAnimationFrame(loop);}
 </script></body></html>
